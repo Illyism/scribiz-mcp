@@ -9,7 +9,7 @@
     {
       "name": "scribiz",
       "source": "./",
-      "description": "Give Claude the context of a video link: transcript, summary, chapters and timestamped answers.",
+      "description": "Give Claude the context of a video link: transcript, summary, chapters and timestamped moments.",
       "category": "productivity",
       "tags": ["video", "transcript", "youtube", "mcp"]
     }

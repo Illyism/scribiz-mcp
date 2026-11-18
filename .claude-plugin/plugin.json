@@ -1,8 +1,8 @@
 {
   "name": "scribiz",
   "displayName": "Scribiz",
-  "version": "0.1.0",
-  "description": "Give Claude the context of a video link: transcript, summary, chapters and timestamped answers.",
+  "version": "0.2.0",
+  "description": "Give Claude the context of a video link: transcript, summary, chapters and timestamped moments.",
   "author": {
     "name": "Ilias Ism",
     "url": "https://il.ly"

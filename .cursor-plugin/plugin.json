@@ -1,7 +1,7 @@
 {
   "name": "scribiz",
-  "version": "0.1.0",
-  "description": "Give Cursor the context of a video link: transcript, summary, chapters and timestamped answers.",
+  "version": "0.2.0",
+  "description": "Give Cursor the context of a video link: transcript, summary, chapters and timestamped moments.",
   "author": {
     "name": "Ilias Ism"
   },

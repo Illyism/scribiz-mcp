@@ -1,6 +1,6 @@
 # Scribiz: video MCP server for YouTube transcripts, summaries and timestamps
 
-Give Claude, Cursor, Codex or any MCP client the context of a video from its link: the transcript, a summary, chapters, and the exact moments that answer a question, each with a timestamp link. Works on YouTube, TikTok, Instagram, X and Vimeo links. No account and no API key needed to start.
+Give Claude, Cursor, Codex or any MCP client the context of a video from its link: the transcript, a summary, chapters, and ranked search moments with timestamp links. Works on YouTube, TikTok, Instagram, X and Vimeo links. No account and no API key needed to start.
 
 ```bash
 claude mcp add --transport http scribiz https://scribiz.com/mcp
@@ -98,27 +98,26 @@ This is a 19 second public video, "Me at the zoo". You should see a call to `get
 
 ## Tools
 
-All five tools are read-only. They reach out to the internet, and they never change your files.
+All four tools are read-only. They reach out to the internet, and they never change your files.
 
 | Tool | What it does |
 | --- | --- |
 | `get_video_context` | Get video context. Title, length, summary, chapters and key moments with links. Start here. |
 | `search_video` | Search a video. The moments where a word or phrase is said or shown, ranked, with links. |
-| `ask_video` | Ask a question about a video. An answer with 3 to 5 cited moments. |
 | `get_transcript` | Get a video transcript. The words, or one part of them, one page at a time. In TXT, Markdown, SRT, VTT or JSON. |
 | `get_job` | Check a video job. Picks up a video that is still being processed. |
 
-Every result says which layers ran (captions, listening, watching, a model summary) and how many minutes it used. Details are in the [tools reference](https://scribiz.com/docs/mcp/tools?ref=github-mcp).
+Every result says which layers ran (captions, listening, watching, a model summary) and how many minutes it used. Your own assistant reasons over the returned moments and passages directly instead of handing the question to a smaller sub-model. Details are in the [tools reference](https://scribiz.com/docs/mcp/tools?ref=github-mcp).
 
 ## What works without an account
 
 - Captions, when the server can read them.
 - Videos Scribiz has already processed, at no cost. The one exception is a summary Scribiz has not written for the video yet, which uses a tenth of its length.
-- Videos with no captions the server can read: a model reads the video from its link. Its times are approximate (about 2 seconds either way), it has no speaker labels, and the result says so.
+- Videos with no captions the server can read: a model reads the video from its link. Its times are approximate (close on a short video, up to a minute off on a long one), it has no speaker labels, and the result says so.
 
-This runs inside a free allowance: about 10 minutes of reading a day for each connection (the same 10 minutes as the free web tool), videos up to 15 minutes, 5 questions a day and 30 caption lookups a day. Everyone who connects without a key also shares one more daily limit. When your 10 minutes or the shared limit are used up, captions and videos already processed still work. When the 30 caption lookups are used up, videos already processed still work. When the 5 questions are used up, searching and reading still work. The error says what is used up and when it resets (00:00 UTC).
+This runs inside a free allowance: 1 free video (up to 2 hours, shared with the free web tool) and 30 caption lookups a day. Everyone who connects without a key also shares one daily spend limit. When your free video or the shared limit is used up, captions and videos already processed still work. When the 30 caption lookups are used up, videos already processed still work. The error says what is used up and when it resets (00:00 UTC).
 
-Without a key the server never looks at the picture, so there are no on-screen notes, and a question about what was shown is answered from the words only. Watch reads the picture and the text shown on screen. It needs a Scribiz API key and uses minutes from your plan. A free account has 30 minutes a month, and you make a key in the [dashboard](https://scribiz.com/dashboard?ref=github-mcp). With a key, pass `watch: true` to `get_video_context` or `ask_video`; on-screen notes Scribiz already stored come back at no cost. See [connection modes](https://scribiz.com/docs/mcp/connection-modes?ref=github-mcp) and [limits and cost](https://scribiz.com/docs/mcp/limits?ref=github-mcp).
+Without a key the server never looks at the picture, so there are no on-screen notes. Watch reads the picture and the text shown on screen. It needs a Scribiz API key and uses minutes from your plan. A free account has 30 minutes a month, and you make a key in the [dashboard](https://scribiz.com/dashboard?ref=github-mcp). With a key, pass `watch: true` to `get_video_context`; on-screen notes Scribiz already stored come back at no cost. See [connection modes](https://scribiz.com/docs/mcp/connection-modes?ref=github-mcp) and [limits and cost](https://scribiz.com/docs/mcp/limits?ref=github-mcp).
 
 The hosted server takes public links only. It cannot read files on your disk.
 
