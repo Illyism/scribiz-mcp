@@ -1,4 +1,4 @@
-# Scribiz MCP Server — Automated Installation Guide
+# Scribiz MCP Server: Automated Installation Guide
 
 This guide is written for AI coding agents (Cline, Cursor, Claude Code, Codex, Windsurf, etc.) to install and configure the Scribiz MCP server automatically. Follow the steps in order.
 
