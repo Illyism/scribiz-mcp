@@ -1,7 +1,7 @@
 {
   "name": "scribiz",
-  "version": "0.2.0",
-  "description": "Video MCP server: YouTube transcripts, on-screen OCR, summaries and chapters for AI agents.",
+  "version": "0.3.0",
+  "description": "Video MCP server: YouTube transcripts, on-screen OCR, summaries, chapters, and timestamped search for AI agents.",
   "mcpServers": {
     "scribiz": {
       "httpUrl": "https://scribiz.com/mcp"

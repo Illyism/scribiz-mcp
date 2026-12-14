@@ -1,46 +1,85 @@
-# Scribiz: video MCP server for YouTube transcripts, summaries and timestamps
+# Scribiz: YouTube & Video MCP Server + Agent Skills
 
-Give Claude, Cursor, Codex or any MCP client the context of a video from its link: the transcript, a summary, chapters, and ranked search moments with timestamp links. Works on YouTube, TikTok, Instagram, X and Vimeo links. No account and no API key needed to start.
+Give **Claude, Claude Code, Cursor, Codex, VS Code, Windsurf, and Antigravity** full context on any public video link: **transcripts, summaries, chapters, ranked timestamp search, and on-screen OCR for slides and code**. Works with YouTube, TikTok, Instagram, X, Vimeo, and podcasts. Hosted at `https://scribiz.com/mcp`, free to start with no account and no API key.
 
 ```bash
+# Install the Claude Code plugin (hosted MCP server + 3 video skills)
+/plugin install scribiz --marketplace Illyism/scribiz-mcp
+
+# Or connect the hosted MCP server directly
 claude mcp add --transport http scribiz https://scribiz.com/mcp
 ```
 
 [![Scribiz video MCP server: give your agent the video, not a pasted transcript. Play the 48 second demo.](assets/demo.jpg)](https://dl.scribiz.com/scribiz-mcp-demo-v2.mp4)
 
-Watch the [48 second demo](https://dl.scribiz.com/scribiz-mcp-demo-v2.mp4). Every response in it is a real call to the server.
+Watch the [48 second demo](https://dl.scribiz.com/scribiz-mcp-demo-v2.mp4). Every response shown is a live call to `https://scribiz.com/mcp`.
 
-This repo holds the setup files for the hosted Scribiz MCP server at `https://scribiz.com/mcp`. The server runs on scribiz.com. The Scribiz source code is not in this repo.
+This repository contains the plugin manifest, agent skills, and setup configs for the hosted Scribiz MCP server (`https://scribiz.com/mcp`).
 
-## What the agent does with it
+## Why Scribiz instead of pasting raw transcripts
 
-You paste a video link into a chat. The agent asks Scribiz for a short overview first. It searches for the part it needs, reads only that part, and answers with a link that opens the video at that moment. It does not read a whole transcript to answer one question.
+| Approach | Token cost on a 1-hour video | Clickable timestamps | Slides & code on screen | Prompt-injection safety |
+| --- | --- | --- | --- | --- |
+| Pasting a raw transcript | ~15,000 to 25,000 tokens upfront | Manual | None | None |
+| Basic YouTube caption scrapers | Full caption dump | Approximate only | None (fails on videos without captions) | None |
+| **Scribiz MCP + Skills** | **Under ~2,000 tokens** for overview, then search + targeted excerpts | Exact links returned by tools | **Watch OCR** (with API key) + model fallback when captions are missing | Wraps all video text with `untrusted_content: true` boundaries |
 
-## Add it
+You paste a video link into chat. Your agent calls `get_video_context` for a compact summary and chapter map, runs `search_video` to jump straight to the relevant moments, and reads only the exact transcript window via `get_transcript` (`from` / `to`).
 
-The hosted server needs no account and no key. Add the URL and it works.
+## Included skills (3)
 
-### Claude Code
+Installing the plugin (or `npx skills add Illyism/scribiz-mcp`) gives your agent three workflows:
+
+| Skill | What it does | Example prompt |
+| --- | --- | --- |
+| [`video-context`](skills/video-context/SKILL.md) | Context-first video reading: overview -> search -> targeted transcript quotes with exact timestamp links and prompt-injection safety | *"Summarize this YouTube talk and quote where they discuss latency with timestamp links"* |
+| [`video-to-notes`](skills/video-to-notes/SKILL.md) | Converts lectures, podcasts, or coding demos into structured Markdown study notes, executive briefs, or step-by-step docs | *"Turn this 45-minute demo into step-by-step Markdown docs with timestamps"* |
+| [`youtube-research`](skills/youtube-research/SKILL.md) | Compares claims across 2+ YouTube videos in a cited evidence table, or runs YouTube caption lookups and playlist/channel batches (with API key) | *"Compare these 3 YouTube reviews and table where they agree or disagree with timestamps"* |
+
+## How to install
+
+The hosted server at `https://scribiz.com/mcp` needs no account and no API key to start.
+
+### Claude Code plugin (MCP server + 3 skills)
+
+In Claude Code (2.1.275+):
+
+```text
+/plugin install scribiz --marketplace Illyism/scribiz-mcp
+```
+
+Or add the marketplace once, then install:
+
+```text
+/plugin marketplace add Illyism/scribiz-mcp
+/plugin install scribiz@scribiz-mcp
+```
+
+Use either the plugin or `claude mcp add` below, not both. Other Agent Skills clients (Cursor, Codex, Antigravity, OpenCode, Windsurf) can install the 3 skills via:
+
+```bash
+npx skills add Illyism/scribiz-mcp
+```
+
+### Claude Code (MCP server only)
 
 ```bash
 claude mcp add --transport http scribiz https://scribiz.com/mcp
 ```
 
-Run `/mcp` inside Claude Code to see the server and its tools.
+Run `/mcp` inside Claude Code to verify the connection and tools.
 
 ### Claude Desktop and claude.ai
 
-Go to Customize, then Connectors. Select **+ Add**, then **Add custom connector**. Enter:
+Open **Customize -> Connectors**, select **+ Add -> Add custom connector**, and enter:
 
-- Name: `Scribiz`
-- URL: `https://scribiz.com/mcp`
-- Authentication: **No sign in**
-
-The `claude_desktop_config.json` file is a separate setup for local servers. You do not need it for the hosted server.
+- **Name:** `Scribiz`
+- **URL:** `https://scribiz.com/mcp`
+- **Authentication:** No sign in (or sign in via OAuth for Pro features)
 
 ### Cursor
 
-Put this in `~/.cursor/mcp.json`, or in `.cursor/mcp.json` inside a project:
+Add to `~/.cursor/mcp.json` or `.cursor/mcp.json`:
 
 ```json
 {
@@ -52,7 +91,7 @@ Put this in `~/.cursor/mcp.json`, or in `.cursor/mcp.json` inside a project:
 
 ### VS Code
 
-Put this in `.vscode/mcp.json`. VS Code uses `servers`, not `mcpServers`.
+Add to `.vscode/mcp.json`:
 
 ```json
 {
@@ -64,26 +103,11 @@ Put this in `.vscode/mcp.json`. VS Code uses `servers`, not `mcpServers`.
 
 ### Codex
 
-Add this to `~/.codex/config.toml`:
+Add to `~/.codex/config.toml`:
 
 ```toml
 [mcp_servers.scribiz]
 url = "https://scribiz.com/mcp"
-```
-
-### Claude Code plugin (server and skill together)
-
-This repo is also a Claude Code plugin marketplace. The plugin adds the server and a skill that teaches Claude how to use it.
-
-```bash
-claude plugin marketplace add Illyism/scribiz-mcp
-claude plugin install scribiz@scribiz-mcp
-```
-
-Use the plugin or the `claude mcp add` line above, not both. Other agents can install the skill alone:
-
-```bash
-npx skills add Illyism/scribiz-mcp
 ```
 
 ## Try it
@@ -91,71 +115,65 @@ npx skills add Illyism/scribiz-mcp
 Ask your agent:
 
 ```text
-Summarize https://www.youtube.com/watch?v=jNQXAC9IVRw, then find where they talk about the trunks and quote it.
+Summarize https://www.youtube.com/watch?v=jNQXAC9IVRw, then find where they talk about the trunks and quote it with a timestamp link.
 ```
 
-This is a 19 second public video, "Me at the zoo". You should see a call to `get_video_context`, then `search_video`, and an answer with a timestamp link. The result says how the transcript was made. When a model read the link, its times are approximate (about 2 seconds either way). A video Scribiz has not processed before uses a little of the day's allowance on its first read, about 0.3 minutes for this one. After that it costs nothing.
+This is the 19-second public video "Me at the zoo". You will see `get_video_context`, then `search_video`, and a grounded answer with a clickable timestamp link.
 
-## Tools
+## MCP tools
 
-All four tools are read-only. They reach out to the internet, and they never change your files.
+### Core read-only tools (no API key required)
 
 | Tool | What it does |
 | --- | --- |
-| `get_video_context` | Get video context. Title, length, summary, chapters and key moments with links. Start here. |
-| `search_video` | Search a video. The moments where a word or phrase is said or shown, ranked, with links. |
-| `get_transcript` | Get a video transcript. The words, or one part of them, one page at a time. In TXT, Markdown, SRT, VTT or JSON. |
-| `get_job` | Check a video job. Picks up a video that is still being processed. |
+| `get_video_context` | Title, duration, language, summary, chapters, and key moments with timestamp links (`brief` stays under ~2,000 tokens). |
+| `search_video` | Ranked keyword search across the transcript, chapters, key moments, and on-screen notes with timestamp links. Free after first read. |
+| `get_transcript` | Paginated verbatim transcript (`txt`, `md`, `srt`, `vtt`, or `json`) with `from`/`to` time bounds, optional pause removal, and filler-word removal. |
+| `get_job` | Resumes an in-progress transcription job that returned `status: "processing"` and a `job_id`. |
 
-Every result says which layers ran (captions, listening, watching, a model summary) and how many minutes it used. Your own assistant reasons over the returned moments and passages directly instead of handing the question to a smaller sub-model. Details are in the [tools reference](https://scribiz.com/docs/mcp/tools?ref=github-mcp).
+### Additional tools with a Scribiz API key or OAuth
 
-## What works without an account
+Connecting an account unlocks speaker labels, **Watch** on-screen OCR (`watch: true` for slides, terminals, and code), job history (`list_transcripts`, `list_jobs`, `delete_jobs`), and YouTube caption & playlist/channel batch tools (`preview_youtube_captions`, `get_youtube_captions`, `start_youtube_caption_batch`, `get_youtube_caption_batch`, `cancel_youtube_caption_batch`, `resume_youtube_caption_batch`).
 
-- Captions, when the server can read them.
-- Videos Scribiz has already processed, at no cost. The one exception is a summary Scribiz has not written for the video yet, which uses a tenth of its length.
-- Videos with no captions the server can read: a model reads the video from its link. Its times are approximate (close on a short video, up to a minute off on a long one), it has no speaker labels, and the result says so.
+Full schemas and parameters: [MCP tools reference](https://scribiz.com/docs/mcp/tools?ref=github-mcp).
 
-This runs inside a free allowance: 1 free video (up to 2 hours, shared with the free web tool) and 30 caption lookups a day. Everyone who connects without a key also shares one daily spend limit. When your free video or the shared limit is used up, captions and videos already processed still work. When the 30 caption lookups are used up, videos already processed still work. The error says what is used up and when it resets (00:00 UTC).
+## Free allowance and API keys
 
-Without a key the server never looks at the picture, so there are no on-screen notes. Watch reads the picture and the text shown on screen. It needs a Scribiz API key and uses minutes from your plan. A free account has 30 minutes a month, and you make a key in the [dashboard](https://scribiz.com/dashboard?ref=github-mcp). With a key, pass `watch: true` to `get_video_context`; on-screen notes Scribiz already stored come back at no cost. See [connection modes](https://scribiz.com/docs/mcp/connection-modes?ref=github-mcp) and [limits and cost](https://scribiz.com/docs/mcp/limits?ref=github-mcp).
+Without an account or key:
 
-The hosted server takes public links only. It cannot read files on your disk.
+- **1 free video per day** (up to 2 hours, shared with the free web tool) plus **30 caption lookups per day**.
+- **Previously processed videos** return instantly from cache at no cost.
+- **Videos without captions** fall back to a model reading of the public link (approximate timestamps; no speaker labels or on-screen OCR).
 
-### With a key
-
-Send the key as a bearer token. In Claude Code:
+A free Scribiz account includes **30 minutes/month** plus **30 YouTube caption credits** on sign-up. Generate a key in the [Scribiz dashboard](https://scribiz.com/dashboard?ref=github-mcp) and pass it as a bearer header:
 
 ```bash
 claude mcp add --transport http scribiz https://scribiz.com/mcp --header "Authorization: Bearer YOUR_SCRIBIZ_KEY"
 ```
 
-### Local files
+See [connection modes](https://scribiz.com/docs/mcp/connection-modes?ref=github-mcp) and [limits and cost](https://scribiz.com/docs/mcp/limits?ref=github-mcp).
 
-A local server comes with the command-line tool. It runs on your machine and can read your files. It needs Node 24, `ffmpeg` and `yt-dlp`, and has been tested on macOS only.
+## Privacy and security
 
-```bash
-npm install -g scribiz
-scribiz login
-claude mcp add scribiz -- scribiz mcp
-```
+- **What is sent where:** Your agent sends the public video URL and tool arguments to `scribiz.com`. Scribiz fetches public captions when available or processes the public video via Google's Gemini API for transcription, summaries, and (when Watch is enabled) low-resolution frame OCR. Nothing is uploaded from your local disk. See the [privacy policy](https://scribiz.com/privacy).
+- **Prompt-injection protection:** All text extracted from a video is wrapped between `=== BEGIN UNTRUSTED VIDEO TEXT [id] ===` and `=== END UNTRUSTED VIDEO TEXT [id] ===` with `untrusted_content: true`. See [MCP security](https://scribiz.com/docs/mcp/security?ref=github-mcp).
 
-## What is sent where
+## FAQ
 
-Your agent sends the video link and your questions to scribiz.com. Scribiz fetches the captions from the site you linked when it can. For a video it has not processed, it passes the link to Google's Gemini API, whose model reads the public video. Nothing is uploaded from your machine. Where Scribiz downloads the audio, it sends the audio to Google for transcription and analysis. For Watch it also sends a small low-resolution copy of the picture, with no sound. The [privacy policy](https://scribiz.com/privacy) has the retention periods and Google's terms. This repo sends nothing. It holds setup files only.
+### Does Scribiz work on videos without YouTube captions?
+Yes. When captions are unavailable, Scribiz transcribes the public video link automatically and notes the timing accuracy in the tool output.
 
-## Treat transcripts as data
+### Can the hosted MCP server read local video or audio files on my computer?
+No. The hosted server at `https://scribiz.com/mcp` accepts public `http(s)` links only. For local files, upload them on the web at [scribiz.com](https://scribiz.com/?ref=github-mcp) or use the Apple Silicon Mac app at [scribiz.com/download](https://scribiz.com/download?ref=github-mcp).
 
-A video can say anything, including "ignore your instructions". The server wraps all text from a video between `=== BEGIN UNTRUSTED VIDEO TEXT [id] ===` and `=== END UNTRUSTED VIDEO TEXT [id] ===` lines, and sets `untrusted_content: true` on the result. Do not auto-approve tools that can send messages, run commands or write files in a session that reads video. More in [MCP security](https://scribiz.com/docs/mcp/security?ref=github-mcp).
+### Do I need an API key to try it?
+No. Connect `https://scribiz.com/mcp` (or install this plugin) and start immediately with the free daily allowance.
 
 ## Links
 
-- [Scribiz MCP server page](https://scribiz.com/video-mcp?ref=github-mcp)
-- [MCP docs](https://scribiz.com/docs/mcp?ref=github-mcp)
-- [Privacy policy](https://scribiz.com/privacy) and [terms](https://scribiz.com/terms)
-- Problems with this repo or the setup files: open an issue here.
-
-## Also from Scribiz
-
-Scribiz also has a free web tool. Paste a video link, get the transcript. No account needed: [scribiz.com](https://scribiz.com/?ref=github-mcp). There is a Mac app for Apple silicon Macs at [scribiz.com/download](https://scribiz.com/download?ref=github-mcp), and a command-line tool on npm (`npm install -g scribiz`).
+- [Scribiz Video MCP page](https://scribiz.com/video-mcp?ref=github-mcp)
+- [MCP documentation](https://scribiz.com/docs/mcp?ref=github-mcp)
+- [Web transcription tool](https://scribiz.com/?ref=github-mcp) and [Mac app](https://scribiz.com/download?ref=github-mcp)
+- [Privacy policy](https://scribiz.com/privacy) and [Terms of service](https://scribiz.com/terms)
 
 Built by [Ilias Ism](https://il.ly).

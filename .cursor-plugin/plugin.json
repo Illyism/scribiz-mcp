@@ -1,12 +1,13 @@
 {
   "name": "scribiz",
-  "version": "0.2.0",
-  "description": "Give Cursor the context of a video link: transcript, summary, chapters and timestamped moments.",
+  "version": "0.3.0",
+  "description": "YouTube and video MCP server plus 3 skills for Cursor: transcripts, summaries, chapters, timestamped search, and on-screen OCR for slides and code.",
   "author": {
-    "name": "Ilias Ism"
+    "name": "Ilias Ism",
+    "url": "https://il.ly"
   },
   "homepage": "https://scribiz.com/video-mcp?ref=cursor-directory",
   "repository": "https://github.com/Illyism/scribiz-mcp",
-  "keywords": ["video", "transcript", "youtube", "summary", "mcp"],
+  "keywords": ["video", "transcript", "youtube", "summary", "chapters", "ocr", "mcp"],
   "logo": "assets/logo.svg"
 }

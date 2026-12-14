@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.scribiz/mcp",
   "title": "Scribiz",
-  "description": "Transcripts, summaries, chapters and timestamped search for video links, for AI agents.",
-  "version": "0.2.0",
+  "description": "YouTube and video MCP server: transcripts, summaries, chapters, timestamped search, and on-screen OCR for AI agents.",
+  "version": "0.3.0",
   "websiteUrl": "https://scribiz.com/video-mcp?ref=mcp-registry",
   "repository": {
     "url": "https://github.com/Illyism/scribiz-mcp",

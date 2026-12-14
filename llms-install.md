@@ -1,10 +1,10 @@
 # Scribiz MCP Server: Automated Installation Guide
 
-This guide is written for AI coding agents (Cline, Cursor, Claude Code, Codex, Windsurf, etc.) to install and configure the Scribiz MCP server automatically. Follow the steps in order.
+This guide is written for AI coding agents (Claude Code, Cursor, Codex, Windsurf, Cline, VS Code, Antigravity) to connect the hosted Scribiz MCP server at `https://scribiz.com/mcp`.
 
 ## What this server does
 
-Scribiz (`https://scribiz.com/mcp`) is a remote Streamable HTTP MCP server that gives an AI agent the context of any public video link (YouTube, TikTok, Instagram, X, Vimeo): spoken transcript with timestamps, scene-deduped on-screen OCR notes, summary, chapters, and cited moments.
+Scribiz (`https://scribiz.com/mcp`) is a remote Streamable HTTP MCP server that gives an AI agent the context of any public video link (YouTube, TikTok, Instagram, X, Vimeo, podcasts): spoken transcript with timestamps, summary, chapters, ranked keyword search with timestamp links, and (with an API key) speaker labels, on-screen OCR for slides and code, and YouTube caption batches.
 
 ## Prerequisites
 
@@ -12,9 +12,19 @@ None for the hosted server. It uses Streamable HTTP (`https://scribiz.com/mcp`),
 
 ## Installation
 
-Add the remote HTTP server to the client's MCP configuration:
+### Claude Code Plugin (MCP server + 3 skills)
 
-### Cline / Cursor / Claude Desktop (`mcpServers` JSON)
+```text
+/plugin install scribiz --marketplace Illyism/scribiz-mcp
+```
+
+### Claude Code MCP server only
+
+```bash
+claude mcp add --transport http scribiz https://scribiz.com/mcp
+```
+
+### Cursor / Windsurf / Cline (`mcpServers` JSON)
 
 ```json
 {
@@ -24,12 +34,6 @@ Add the remote HTTP server to the client's MCP configuration:
     }
   }
 }
-```
-
-### Claude Code CLI
-
-```bash
-claude mcp add --transport http scribiz https://scribiz.com/mcp
 ```
 
 ### VS Code (`.vscode/mcp.json`)
@@ -45,24 +49,11 @@ claude mcp add --transport http scribiz https://scribiz.com/mcp
 }
 ```
 
-### Optional: Local CLI MCP Server (for local video/audio files on disk)
+### Codex (`~/.codex/config.toml`)
 
-If the user wants to transcribe local files on macOS:
-
-```bash
-npm install -g scribiz
-scribiz login
-```
-
-```json
-{
-  "mcpServers": {
-    "scribiz-local": {
-      "command": "scribiz",
-      "args": ["mcp"]
-    }
-  }
-}
+```toml
+[mcp_servers.scribiz]
+url = "https://scribiz.com/mcp"
 ```
 
 ## Verify the installation
