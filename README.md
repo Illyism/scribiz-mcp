@@ -1,5 +1,7 @@
 # Scribiz: YouTube & Video MCP Server + Agent Skills
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-illyism-scribiz-mcp-add428ba/badge.svg)](https://www.tensorblock.co/mcp/servers/github-illyism-scribiz-mcp-add428ba)
+
 Give **Claude, Claude Code, Cursor, Codex, VS Code, Windsurf, and Antigravity** full context on any public video link: **transcripts, summaries, chapters, ranked timestamp search, and on-screen OCR for slides and code**. Works with YouTube, TikTok, Instagram, X, Vimeo, and podcasts. Hosted at `https://scribiz.com/mcp`, free to start with no account and no API key.
 
 ```bash
